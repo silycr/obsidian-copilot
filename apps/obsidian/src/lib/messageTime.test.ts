@@ -15,11 +15,41 @@ describe("messageTime", () => {
 
   describe("formatMessageClock()", () => {
     it("shows hours and minutes on a 12-hour clock in a 12-hour locale", () => {
-      expect(formatMessageClock(at(2026, 11, 18, 14, 2, 11), "en-US")).toBe("2:02 PM");
+      expect(formatMessageClock(at(2026, 11, 18, 14, 2, 11), "en-US", NOW)).toBe("2:02 PM Today");
     });
 
     it("https://github.com/Brevilabs/obsidian-copilot-private/issues/971 follows a 24-hour locale's clock", () => {
-      expect(formatMessageClock(at(2026, 11, 18, 14, 2, 11), "en-GB")).toBe("14:02");
+      expect(formatMessageClock(at(2026, 11, 18, 14, 2, 11), "en-GB", NOW)).toBe("14:02 Today");
+    });
+
+    it.each([
+      ["any hour today", at(2026, 11, 18, 0, 5), "12:05 AM Today"],
+      ["last night, yesterday", at(2026, 11, 17, 23, 5), "11:05 PM Yesterday"],
+      ["two days back, same year, as its date", at(2026, 11, 16, 10, 50), "10:50 AM Nov 16"],
+      ["earlier this year, as its date", at(2026, 2, 3, 9, 0), "9:00 AM Feb 3"],
+    ])("appends the day label for %s", (_case, sentAt, expected) => {
+      expect(formatMessageClock(sentAt, "en-US", NOW)).toBe(expected);
+    });
+
+    it("appends the year to a date from another year", () => {
+      expect(formatMessageClock(at(2025, 12, 31, 14, 7), "en-US", at(2026, 1, 9, 12))).toBe(
+        "2:07 PM Dec 31, 2025"
+      );
+    });
+
+    it("calls the day before Yesterday across a month boundary", () => {
+      expect(formatMessageClock(at(2026, 11, 30, 23, 5), "en-US", at(2026, 12, 1, 12))).toBe(
+        "11:05 PM Yesterday"
+      );
+    });
+
+    it("calls the day before Yesterday across a daylight saving change", () => {
+      expect(formatMessageClock(at(2026, 3, 7, 23), "en-US", at(2026, 3, 8, 12))).toBe(
+        "11:00 PM Yesterday"
+      );
+      expect(formatMessageClock(at(2026, 10, 31, 23), "en-US", at(2026, 11, 1, 12))).toBe(
+        "11:00 PM Yesterday"
+      );
     });
   });
 

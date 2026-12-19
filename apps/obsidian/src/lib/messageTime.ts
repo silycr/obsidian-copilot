@@ -5,8 +5,23 @@ export function startOfDay(epoch: number): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
-export function formatMessageClock(epoch: number, locale?: string): string {
-  return new Date(epoch).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+export function formatMessageClock(
+  epoch: number,
+  locale?: string,
+  now: number = Date.now()
+): string {
+  const date = new Date(epoch);
+  const today = new Date(now);
+  const time = date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  if (date.toDateString() === today.toDateString()) return `${time} Today`;
+  if (date.toDateString() === yesterday.toDateString()) return `${time} Yesterday`;
+  const day = date.toLocaleDateString(locale, {
+    month: "short",
+    day: "numeric",
+    year: date.getFullYear() === today.getFullYear() ? undefined : "numeric",
+  });
+  return `${time} ${day}`;
 }
 
 export function formatDayLabel(epoch: number, today: number, locale?: string): string {
