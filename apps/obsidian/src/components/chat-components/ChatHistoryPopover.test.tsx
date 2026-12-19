@@ -41,6 +41,41 @@ describe("ChatHistoryPopover", () => {
 
       expect(screen.getAllByText(/^Summary for/)).toHaveLength(1);
     });
+    it("shows the day beside each chat row title, falling back to createdAt", () => {
+      const now = new Date();
+      const rows = [
+        { id: "today", title: "Today chat", createdAt: now, lastAccessedAt: now },
+        {
+          id: "fallback",
+          title: "Fallback chat",
+          createdAt: now,
+          lastAccessedAt: new Date(NaN),
+        },
+        {
+          id: "none",
+          title: "No date chat",
+          createdAt: new Date(NaN),
+          lastAccessedAt: new Date(NaN),
+        },
+      ];
+      render(
+        <ChatHistoryPopover
+          chatHistory={rows}
+          onUpdateTitle={jest.fn()}
+          onDeleteChat={async () => {}}
+        >
+          <button type="button">History</button>
+        </ChatHistoryPopover>
+      );
+      fireEvent.click(screen.getByText("History"));
+
+      const dates = Array.from(document.querySelectorAll(".pp4-chat-date"));
+      expect(dates).toHaveLength(2);
+      expect(dates.map((el) => el.textContent)).toEqual(["Today", "Today"]);
+      for (const el of dates) {
+        expect(el.getAttribute("title")).toMatch(/\d/);
+      }
+    });
     it("opens the chosen chat's saved note from its Open chat note button without loading the chat", async () => {
       const onOpenSourceFile = jest.fn(async () => {});
       const onLoadChat = jest.fn(async () => {});

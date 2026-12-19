@@ -16,6 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { ChatIconWithAttention } from "@/components/chat-components/ChatIconWithAttention";
+import { formatChatListDayLabel } from "@/components/chat-components/chatListDate";
 import type { ChatChangedFile, ChatReply } from "@/agentMode/session/types";
 import { logError } from "@/logger";
 import { useSettingsValue } from "@/settings/model";
@@ -434,6 +435,7 @@ function ChatHistoryItem({
   }
 
   const deleteSummary = confirmDeleteId === chat.id ? getDeleteSummary?.(chat) : undefined;
+  const rowDateMs = chat.lastAccessedAt.getTime() || chat.createdAt.getTime();
 
   return (
     <div className="tw-group">
@@ -467,6 +469,19 @@ function ChatHistoryItem({
         >
           {chat.title}
         </span>
+
+        {rowDateMs ? (
+          <span
+            className="pp4-chat-date tw-shrink-0 tw-truncate tw-text-xs tw-text-muted"
+            aria-hidden="true"
+            title={new Date(rowDateMs).toLocaleString(undefined, {
+              dateStyle: "long",
+              timeStyle: "medium",
+            })}
+          >
+            {formatChatListDayLabel(rowDateMs)}
+          </span>
+        ) : null}
 
         {getBadge?.(chat)}
 
